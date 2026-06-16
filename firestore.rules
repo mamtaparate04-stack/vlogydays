@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: Is the user authenticated?
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: Is the user the owner of the document?
+    function isOwner(ownerUid) {
+      return isAuthenticated() && request.auth.uid == ownerUid;
+    }
+
+    // --- Channels ---
+    // Anyone can view channel profiles.
+    // An authenticated user can create/update their own channel (matching ownerUid).
+    match /channels/{channelName} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // --- Vlogs ---
+    // Anyone can read vlogs.
+    // Anyone authenticated can create/update vlogs (likes, comments, views increments).
+    // Only the creator can delete.
+    match /vlogs/{vlogId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAuthenticated();
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // --- Blogs ---
+    // Anyone can read blogs.
+    // Anyone authenticated can create/update blogs (comments, likes).
+    // Only the creator can delete.
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAuthenticated();
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // --- Chats ---
+    // Only authenticated users can participate in chats.
+    match /chats/{chatId} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}

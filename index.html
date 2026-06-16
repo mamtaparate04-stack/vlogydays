@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vlogydays - Upload and scroll vlogs, reels, and blogs with a stunning claymorphism design system.">
+  <title>Vlogydays | Claymorphism Vlog & Blog Hub</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-lavender">
+
+  <!-- ================= Reminders Toast & Overlay ================= -->
+  <div id="reminderToast" class="reminder-toast hidden">
+    <div class="toast-clay-icon">
+      <i class="fa-solid fa-bell-ring fa-bounce"></i>
+    </div>
+    <div class="toast-content">
+      <h4>Vlogydays Reminder</h4>
+      <p id="reminderText">Don't forget to upload your vlog or blog today to keep your streak! 🎬✍️</p>
+    </div>
+    <button id="closeToastBtn" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- ================= SIGN UP / ONBOARDING SCREEN ================= -->
+  <div id="signupScreen" class="overlay-screen">
+    <div class="clay-card signup-card">
+      <div class="brand-header">
+        <div class="logo-clay-icon">
+          <i class="fa-solid fa-clapperboard"></i>
+        </div>
+        <h1>Vlogydays</h1>
+        <p class="subtitle">Your daily vlog & blog playground</p>
+      </div>
+
+      <div id="googleSignInContainer" style="display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; margin-top: 10px;">
+        <p style="color: var(--text-muted); text-align: center; font-size: 0.95rem; line-height: 1.5;">
+          Sign in to explore feeds, watch vlogs, read blogs, and interact with your favorite creators!
+        </p>
+        <button id="googleSignInBtn" class="clay-btn clay-btn-primary full-width" style="display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 600; padding: 14px 20px; font-size: 1.05rem; cursor: pointer;">
+          <i class="fa-brands fa-google" style="font-size: 1.2rem;"></i> Sign in with Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP LAYOUT ================= -->
+  <div id="mainApp" class="app-layout hidden">
+    
+    <!-- LEFT SIDEBAR (Desktop) -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo">
+          <div class="logo-icon-small">
+            <i class="fa-solid fa-clapperboard"></i>
+          </div>
+          <span class="logo-text">Vlogydays</span>
+        </div>
+        
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-target="feedScreenBtn">
+            <i class="fa-solid fa-compass"></i>
+            <span>Explore Feed</span>
+          </button>
+          <button class="nav-item" data-target="profileScreenBtn">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span>My Profile</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="sidebarHomeBtn" title="Home Feed">
+          <i class="fa-solid fa-house"></i>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" id="sidebarSettingsBtn" title="Settings">
+          <i class="fa-solid fa-gears"></i>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE BOTTOM NAVBAR -->
+    <nav class="mobile-navbar">
+      <button class="mobile-nav-item active" id="mobHomeBtn">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-item" id="mobExploreBtn">
+        <i class="fa-solid fa-compass"></i>
+        <span>Explore</span>
+      </button>
+      <button class="mobile-nav-item" id="mobProfileBtn">
+        <i class="fa-solid fa-user-astronaut"></i>
+        <span>Profile</span>
+      </button>
+      <button class="mobile-nav-item" id="mobSettingsBtn">
+        <i class="fa-solid fa-gears"></i>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="main-content">
+
+      <!-- ================= SCREEN: FEED ================= -->
+      <section id="feedScreen" class="app-screen">
+        <header class="screen-header">
+          <div class="header-text">
+            <h2>Explore Content</h2>
+            <p>Trending stories and short clips</p>
+          </div>
+          <!-- Feed Toggle (Vlogs vs Blogs) -->
+          <div class="clay-toggle-group">
+            <button id="toggleVlogs" class="toggle-btn active">
+              <i class="fa-solid fa-circle-play"></i> Vlogs
+            </button>
+            <button id="toggleBlogs" class="toggle-btn">
+              <i class="fa-solid fa-pen-nib"></i> Blogs
+            </button>
+          </div>
+        </header>
+
+        <!-- Channel Search Bar -->
+        <div class="clay-search-container">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="channelSearchInput" placeholder="Search public channels (e.g. Nomad, Design)..." autocomplete="off">
+            <button id="clearSearchBtn" class="clear-btn hidden"><i class="fa-solid fa-circle-xmark"></i></button>
+          </div>
+          <div id="channelSearchResults" class="channel-results-box hidden">
+            <!-- Search results injected here by JS -->
+          </div>
+        </div>
+
+        <!-- Vlogs (Reels) Tab Content -->
+        <div id="vlogsView" class="feed-view active-view">
+          <div class="vlogs-vertical-scroll">
+            <!-- Vlogs will be injected here by JS -->
+          </div>
+        </div>
+
+        <!-- Blogs Tab Content -->
+        <div id="blogsView" class="feed-view">
+          <div class="blogs-grid">
+            <!-- Blogs will be injected here by JS -->
+          </div>
+        </div>
+      </section>
+
+      <section id="profileScreen" class="app-screen hidden">
+        <!-- If user has an active channel, show this view -->
+        <div id="activeChannelProfileView" class="hidden">
+          <header class="profile-banner-container">
+            <div class="profile-banner-clay" id="profileBanner"></div>
+            <div class="profile-meta-info">
+              <div class="profile-avatar-wrapper">
+                <div class="profile-avatar-clay" id="profileAvatar"></div>
+              </div>
+              <div class="profile-text-details">
+                <h2 id="channelDisplayTitle">Channel Name</h2>
+                <p id="channelDisplayName" class="handle">@handle</p>
+                <p id="channelDisplayBio" class="bio">User bio will go here...</p>
+                <div class="channel-stats">
+                  <span class="stat-badge"><i class="fa-solid fa-users"></i> <strong id="subscriberCount">2.4K</strong> Subscribers</span>
+                  <span class="stat-badge"><i class="fa-solid fa-video"></i> <strong id="vlogCount">0</strong> Vlogs</span>
+                  <span class="stat-badge"><i class="fa-solid fa-newspaper"></i> <strong id="blogCount">0</strong> Blogs</span>
+                  <span class="stat-badge" id="channelVisibilityBadge"><i class="fa-solid fa-globe"></i> <strong id="visibilityStatusText">Public</strong></span>
+                </div>
+              </div>
+              <button id="customizeProfileBtn" class="clay-btn clay-btn-secondary">
+                Customize <i class="fa-solid fa-sliders"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- Profile Tabs -->
+          <div class="profile-tabs-nav">
+            <button class="profile-tab-btn active" data-tab="myContentTab">
+              <i class="fa-solid fa-folder-open"></i> My Content
+            </button>
+            <button class="profile-tab-btn" data-tab="uploadVlogTab">
+              <i class="fa-solid fa-square-plus"></i> Upload Reel
+            </button>
+            <button class="profile-tab-btn" data-tab="uploadBlogTab">
+              <i class="fa-solid fa-file-signature"></i> Write Blog
+            </button>
+          </div>
+
+          <!-- Tab 1: My Content -->
+          <div id="myContentTab" class="profile-tab-content active-tab">
+            <div class="content-toggle-sub">
+              <button class="sub-toggle-btn active" id="subContentVlogs">My Vlogs</button>
+              <button class="sub-toggle-btn" id="subContentBlogs">My Blogs</button>
+            </div>
+            <div id="myVlogsList" class="my-content-grid active-sub-view">
+              <!-- User vlogs loaded dynamically -->
+            </div>
+            <div id="myBlogsList" class="my-content-grid">
+              <!-- User blogs loaded dynamically -->
+            </div>
+          </div>
+
+          <!-- Tab 2: Upload Vlog -->
+          <div id="uploadVlogTab" class="profile-tab-content">
+            <div class="clay-card form-card">
+              <h3>Publish a Vlog / Reel</h3>
+              <p class="form-desc">Share a quick video or visual story. Keep it engaging!</p>
+              <form id="uploadVlogForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vlogTitle">Vlog Title</label>
+                    <input type="text" id="vlogTitle" placeholder="e.g. Epic Sunday morning walk!" required autocomplete="off">
+                  </div>
+                  <div class="form-group">
+                    <label for="vlogDuration">Duration (Mock)</label>
+                    <select id="vlogDuration">
+                      <option value="0:30">0:30 (Short Reel)</option>
+                      <option value="1:00">1:00 (Medium Reel)</option>
+                      <option value="2:30">2:30 (Mini Vlog)</option>
+                      <option value="5:00">5:00 (Full Vlog)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="vlogVideo">Select Mock Reel Template</label>
+                  <div class="mock-video-select">
+                    <input type="radio" name="videoTemplate" id="vid1" value="sunset" checked>
+                    <label for="vid1" class="video-mock-option color-sunset">🌅 Golden Sunset</label>
+
+                    <input type="radio" name="videoTemplate" id="vid2" value="neon">
+                    <label for="vid2" class="video-mock-option color-neon">🌌 Neon Cityscape</label>
+
+                    <input type="radio" name="videoTemplate" id="vid3" value="ocean">
+                    <label for="vid3" class="video-mock-option color-ocean">🌊 Ocean Waves</label>
+
+                    <input type="radio" name="videoTemplate" id="vid4" value="cyber">
+                  </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                  <label for="vlogVideoFile">Or Upload Actual Video File (MP4/WebM)</label>
+                  <input type="file" id="vlogVideoFile" accept="video/*" class="clay-file-input">
+                </div>
+                <div class="form-group">
+                  <label for="vlogDesc">Description</label>
+                  <textarea id="vlogDesc" placeholder="What's this vlog about? Add tags..." rows="3"></textarea>
+                </div>
+                <button type="submit" class="clay-btn clay-btn-primary full-width">
+                  Upload Vlog <i class="fa-solid fa-cloud-arrow-up"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tab 3: Upload Blog -->
+          <div id="uploadBlogTab" class="profile-tab-content">
+            <div class="clay-card form-card">
+              <h3>Write a New Blog Post</h3>
+              <p class="form-desc">Share your deep thoughts, guides, or updates.</p>
+              <form id="uploadBlogForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="blogTitle">Blog Title</label>
+                    <input type="text" id="blogTitle" placeholder="e.g. The Art of Minimalist Vlogging" required autocomplete="off">
+                  </div>
+                  <div class="form-group">
+                    <label for="blogCategory">Category</label>
+                    <input type="text" id="blogCategory" placeholder="e.g. Travel, Tech, Life" required autocomplete="off">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Blog Cover Card Theme</label>
+                  <div class="cover-theme-selector">
+                    <input type="radio" name="coverTheme" id="cov1" value="clay-pink-gradient" checked>
+                    <label for="cov1" class="cover-option bg-pink"></label>
+
+                    <input type="radio" name="coverTheme" id="cov2" value="clay-blue-gradient">
+                    <label for="cov2" class="cover-option bg-blue"></label>
+
+                    <input type="radio" name="coverTheme" id="cov3" value="clay-purple-gradient">
+                    <label for="cov3" class="cover-option bg-purple"></label>
+
+                    <input type="radio" name="coverTheme" id="cov4" value="clay-orange-gradient">
+                    <label for="cov4" class="cover-option bg-orange"></label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="blogContent">Blog Content (Markdown supported)</label>
+                  <textarea id="blogContent" placeholder="Write something amazing here..." rows="8" required></textarea>
+                </div>
+                <button type="submit" class="clay-btn clay-btn-primary full-width">
+                  Publish Blog Post <i class="fa-solid fa-feather-pointed"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- If user has NO active channel, show this creation flow -->
+        <div id="noChannelProfileView" class="hidden" style="max-width: 500px; margin: 40px auto; padding: 0 15px;">
+          <div class="clay-card signup-card">
+            <div class="brand-header" style="margin-bottom: 25px;">
+              <div class="logo-clay-icon" style="background: var(--accent-light); color: var(--accent-color);">
+                <i class="fa-solid fa-rocket"></i>
+              </div>
+              <h2 style="font-family: var(--font-headers); color: var(--text-main); margin-top: 15px;">Create Your Channel</h2>
+              <p class="subtitle">Set up your profile to start posting vlogs and blogs!</p>
+            </div>
+
+            <form id="profileCreateChannelForm" class="signup-form">
+              <div class="form-group">
+                <label for="createUsername">Your Name</label>
+                <input type="text" id="createUsername" placeholder="e.g. Alex Carter" required autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="createChannelName">Channel Name (Handle)</label>
+                <input type="text" id="createChannelName" placeholder="e.g. AlexVlogs" required autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="createBio">Short Bio</label>
+                <textarea id="createBio" placeholder="Tell the world what you share..." rows="2" maxlength="150"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Choose Avatar Style</label>
+                <div class="avatar-selector">
+                  <input type="radio" name="createAvatarSelect" id="cav1" value="avatar1" checked>
+                  <label for="cav1" class="avatar-option option-1"></label>
+
+                  <input type="radio" name="createAvatarSelect" id="cav2" value="avatar2">
+                  <label for="cav2" class="avatar-option option-2"></label>
+
+                  <input type="radio" name="createAvatarSelect" id="cav3" value="avatar3">
+                  <label for="cav3" class="avatar-option option-3"></label>
+
+                  <input type="radio" name="createAvatarSelect" id="cav4" value="avatar4">
+                  <label for="cav4" class="avatar-option option-4"></label>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 15px;">
+                <label for="createAvatarFile">Or Upload Custom Profile Photo</label>
+                <input type="file" id="createAvatarFile" accept="image/*" class="clay-file-input">
+              </div>
+              <button type="submit" class="clay-btn clay-btn-primary full-width" style="margin-top: 15px;">
+                Create Channel <i class="fa-solid fa-circle-check"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN: SETTINGS ================= -->
+      <section id="settingsScreen" class="app-screen hidden">
+        <header class="screen-header">
+          <div class="header-text">
+            <h2>Settings</h2>
+            <p>Customize your themes, alerts, and details</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <!-- Card 1: Theme Select -->
+          <div class="clay-card settings-card">
+            <div class="card-icon"><i class="fa-solid fa-palette"></i></div>
+            <h3>App Theme</h3>
+            <p>Choose your claymorphic color palette.</p>
+            <div class="theme-picker-group">
+              <button class="theme-btn theme-lavender-btn active" data-theme="theme-lavender">
+                <span>Lavender</span>
+              </button>
+              <button class="theme-btn theme-peach-btn" data-theme="theme-peach">
+                <span>Peach</span>
+              </button>
+              <button class="theme-btn theme-sky-btn" data-theme="theme-sky">
+                <span>Sky Blue</span>
+              </button>
+              <button class="theme-btn theme-mint-btn" data-theme="theme-mint">
+                <span>Mint</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 2: Notifications -->
+          <div class="clay-card settings-card">
+            <div class="card-icon"><i class="fa-solid fa-bell"></i></div>
+            <h3>Daily Reminder</h3>
+            <p>Reminds you to upload a vlog or blog daily once you create a channel.</p>
+            <div class="setting-toggle-row">
+              <span class="label">Notification Reminders</span>
+              <label class="clay-switch">
+                <input type="checkbox" id="reminderToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-toggle-row select-row" id="timeSettingRow">
+              <span class="label">Reminder Time</span>
+              <input type="time" id="reminderTime" value="09:00" class="clay-time-picker">
+            </div>
+            <button id="testReminderBtn" class="clay-btn clay-btn-secondary full-width">
+              Test Instant Reminder <i class="fa-solid fa-circle-exclamation"></i>
+            </button>
+          </div>
+
+          <!-- Card 3: Account / Channel Status -->
+          <div class="clay-card settings-card">
+            <div class="card-icon"><i class="fa-solid fa-database"></i></div>
+            <h3>Local Storage & Reset</h3>
+            <p>Reset all channels, custom profiles, uploaded vlogs, and blogs stored locally on this machine.</p>
+            <button id="resetAppBtn" class="clay-btn clay-btn-danger full-width">
+              Reset Application Data <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= PROFILE CUSTOMIZATION MODAL ================= -->
+  <div id="customizeModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card">
+      <div class="modal-header">
+        <h3>Customize Profile</h3>
+        <button id="closeCustomizeModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="customizeForm" class="modal-form">
+        <div class="form-group">
+          <label for="editUsername">Display Name</label>
+          <input type="text" id="editUsername" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="editChannelName">Channel Name</label>
+          <input type="text" id="editChannelName" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="editBio">Channel Bio</label>
+          <textarea id="editBio" rows="3" maxlength="200"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Avatar Style</label>
+          <div class="avatar-selector">
+            <input type="radio" name="editAvatarSelect" id="editAv1" value="avatar1">
+            <label for="editAv1" class="avatar-option option-1"></label>
+
+            <input type="radio" name="editAvatarSelect" id="editAv2" value="avatar2">
+            <label for="editAv2" class="avatar-option option-2"></label>
+
+            <input type="radio" name="editAvatarSelect" id="editAv3" value="avatar3">
+            <label for="editAv3" class="avatar-option option-3"></label>
+
+            <input type="radio" name="editAvatarSelect" id="editAv4" value="avatar4">
+            <label for="editAv4" class="avatar-option option-4"></label>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="editAvatarFile">Or Upload Custom Profile Photo</label>
+          <input type="file" id="editAvatarFile" accept="image/*" class="clay-file-input">
+        </div>
+        <div class="form-group">
+          <label>Banner Theme</label>
+          <div class="banner-color-selector">
+            <input type="radio" name="editBannerSelect" id="eb1" value="banner-lavender" checked>
+            <label for="eb1" class="banner-color-option banner-color-lavender"></label>
+
+            <input type="radio" name="editBannerSelect" id="eb2" value="banner-peach">
+            <label for="eb2" class="banner-color-option banner-color-peach"></label>
+
+            <input type="radio" name="editBannerSelect" id="eb3" value="banner-sky">
+            <label for="eb3" class="banner-color-option banner-color-sky"></label>
+
+            <input type="radio" name="editBannerSelect" id="eb4" value="banner-mint">
+            <label for="eb4" class="banner-color-option banner-color-mint"></label>
+          </div>
+        </div>
+        <div class="form-group" style="flex-direction: row; align-items: center; justify-content: space-between; border-top: 2px solid var(--accent-light); padding-top: 15px; margin-top: 10px;">
+          <label for="editVisibility" style="padding-left: 0; cursor: pointer;">Public Channel (Discoverable)</label>
+          <label class="clay-switch">
+            <input type="checkbox" id="editVisibility" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button type="submit" class="clay-btn clay-btn-primary full-width" style="margin-top: 10px;">
+          Save Changes <i class="fa-solid fa-circle-check"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= BLOG VIEWER MODAL ================= -->
+  <div id="blogModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card wide-modal">
+      <div class="modal-header">
+        <span class="blog-meta-badge" id="modalBlogCategory">Category</span>
+        <button id="closeBlogModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="blog-full-content">
+        <h2 id="modalBlogTitle">Blog Post Title</h2>
+        <div class="blog-author-line">
+          <div class="author-avatar" id="modalBlogAuthorAvatar"></div>
+          <div class="author-details">
+            <span id="modalBlogAuthorName" class="author-name">Channel Name</span>
+            <span id="modalBlogDate" class="blog-date">Date</span>
+          </div>
+        </div>
+        <div id="modalBlogCover" class="blog-modal-cover"></div>
+        <div id="modalBlogBody" class="blog-body-text">
+          <!-- Text loaded dynamically -->
+        </div>
+      </div>
+      <hr class="clay-divider">
+      <div class="comments-section">
+        <h3>Comments (<span id="modalBlogCommentCount">0</span>)</h3>
+        <form id="blogCommentForm" class="comment-input-row">
+          <input type="text" id="blogCommentInput" placeholder="Add a nice comment..." required autocomplete="off">
+          <button type="submit" class="clay-btn clay-btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+        <div id="blogCommentsList" class="comments-list">
+          <!-- Comments loaded dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VLOG VIEWER MODAL ================= -->
+  <div id="vlogModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card vlog-modal">
+      <div class="modal-header">
+        <h3>Watch Vlog</h3>
+        <button id="closeVlogModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="vlog-player-container">
+        <div class="clay-video-player" id="vlogVideoPlayer" style="position: relative;">
+          <video id="vlogNativeVideo" class="hidden" style="width: 100%; height: 100%; border-radius: inherit; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;" playsinline></video>
+          <div class="video-visualizer-bars" style="position: relative; z-index: 2;">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          </div>
+          <div class="player-controls">
+            <button class="player-btn" id="videoPlayPauseBtn"><i class="fa-solid fa-play"></i></button>
+            <div class="progress-bar-clay">
+              <div class="progress-fill" id="videoProgress"></div>
+            </div>
+            <span class="time-display" id="videoTime">0:00 / 0:30</span>
+          </div>
+        </div>
+      </div>
+      <div class="vlog-details">
+        <h2 id="modalVlogTitle">Vlog Title</h2>
+        <div class="vlog-author-row">
+          <div class="vlog-author-info">
+            <div class="author-avatar" id="modalVlogAuthorAvatar"></div>
+            <div>
+              <span id="modalVlogAuthorName" class="author-name">Channel Name</span>
+              <span id="modalVlogViews" class="vlog-meta">0 views</span>
+            </div>
+          </div>
+          <div class="vlog-actions">
+            <button class="action-btn-clay" id="vlogLikeBtn">
+              <i class="fa-solid fa-heart"></i> <span id="vlogLikeCount">0</span>
+            </button>
+          </div>
+        </div>
+        <p id="modalVlogDesc" class="vlog-desc-text">Description</p>
+      </div>
+      <hr class="clay-divider">
+      <div class="comments-section">
+        <h3>Comments (<span id="modalVlogCommentCount">0</span>)</h3>
+        <form id="vlogCommentForm" class="comment-input-row">
+          <input type="text" id="vlogCommentInput" placeholder="Add a comment..." required autocomplete="off">
+          <button type="submit" class="clay-btn clay-btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+        <div id="vlogCommentsList" class="comments-list">
+          <!-- Comments loaded dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PUBLIC CHANNEL VIEWER MODAL ================= -->
+  <div id="publicChannelModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card wide-modal" style="margin-top: 20px; margin-bottom: 20px;">
+      <div class="modal-header">
+        <h3>View Channel</h3>
+        <button id="closePublicChannelModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="profile-banner-container">
+        <div class="profile-banner-clay" id="pubChannelBanner"></div>
+        <div class="profile-meta-info">
+          <div class="profile-avatar-wrapper">
+            <div class="profile-avatar-clay" id="pubChannelAvatar"></div>
+          </div>
+          <div class="profile-text-details">
+            <h2 id="pubChannelTitle">Channel Name</h2>
+            <p id="pubChannelHandle" class="handle">@handle</p>
+            <p id="pubChannelBio" class="bio">Channel bio...</p>
+            <div class="channel-stats">
+              <span class="stat-badge"><i class="fa-solid fa-users"></i> <strong id="pubChannelSubs">0</strong> Subscribers</span>
+              <span class="stat-badge"><i class="fa-solid fa-video"></i> <strong id="pubChannelVlogCount">0</strong> Vlogs</span>
+              <span class="stat-badge"><i class="fa-solid fa-newspaper"></i> <strong id="pubChannelBlogCount">0</strong> Blogs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Instagram Action Bar -->
+      <div class="instagram-actions-bar">
+        <button id="pubFollowBtn" class="clay-btn clay-btn-primary">Follow</button>
+        <button id="pubMessageBtn" class="clay-btn clay-btn-secondary">Message</button>
+        <button id="pubContactBtn" class="clay-btn clay-btn-secondary">Contact</button>
+        <button id="pubNotifyBtn" class="action-btn-bubble-mini" title="Notifications"><i class="fa-regular fa-bell"></i></button>
+        <button id="pubLikeBtn" class="action-btn-bubble-mini" title="Like Channel"><i class="fa-regular fa-heart"></i></button>
+      </div>
+
+      <div class="profile-tabs-nav" style="margin-top: 25px;">
+        <button class="profile-tab-btn active" id="pubChannelVlogsTabBtn">
+          <i class="fa-solid fa-circle-play"></i> Vlogs
+        </button>
+        <button class="profile-tab-btn" id="pubChannelBlogsTabBtn">
+          <i class="fa-solid fa-file-signature"></i> Blogs
+        </button>
+      </div>
+      <!-- Tab Contents -->
+      <div id="pubChannelVlogsList" class="my-content-grid active-sub-view" style="padding-top: 10px;">
+        <!-- Public vlogs injected dynamically -->
+      </div>
+      <div id="pubChannelBlogsList" class="my-content-grid" style="padding-top: 10px;">
+        <!-- Public blogs injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INSTAGRAM CONTACT INFO MODAL ================= -->
+  <div id="contactModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card" style="width: 380px;">
+      <div class="modal-header">
+        <h3>Contact Info</h3>
+        <button id="closeContactModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="contact-details-clay">
+        <div class="contact-item-row" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: rgba(0,0,0,0.02); padding: 12px 18px; border-radius: 16px; box-shadow: var(--clay-shadow-inset);">
+          <i class="fa-solid fa-envelope" style="font-size: 1.5rem; color: var(--accent-color);"></i>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Email</span>
+            <strong id="contactEmail" style="font-size: 0.95rem; color: var(--text-main);">business@nomadlife.com</strong>
+          </div>
+        </div>
+        <div class="contact-item-row" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: rgba(0,0,0,0.02); padding: 12px 18px; border-radius: 16px; box-shadow: var(--clay-shadow-inset);">
+          <i class="fa-solid fa-phone" style="font-size: 1.5rem; color: var(--accent-color);"></i>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Phone</span>
+            <strong id="contactPhone" style="font-size: 0.95rem; color: var(--text-main);">+1 (555) 902-1234</strong>
+          </div>
+        </div>
+        <div class="contact-item-row" style="display: flex; align-items: center; gap: 15px; background: rgba(0,0,0,0.02); padding: 12px 18px; border-radius: 16px; box-shadow: var(--clay-shadow-inset);">
+          <i class="fa-solid fa-map-location-dot" style="font-size: 1.5rem; color: var(--accent-color);"></i>
+          <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Location</span>
+            <strong id="contactLocation" style="font-size: 0.95rem; color: var(--text-main);">California, USA</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INSTAGRAM DM CHAT MODAL ================= -->
+  <div id="chatModal" class="modal-overlay hidden">
+    <div class="clay-card modal-card" style="width: 450px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="avatar-mini" id="chatCreatorAvatar" style="width: 44px; height: 44px; border: 2px solid var(--accent-color); background-size: cover; background-position: center;"></div>
+          <div style="display: flex; flex-direction: column;">
+            <h3 id="chatCreatorTitle" style="font-size: 1.15rem; line-height: 1.2; font-family: var(--font-headers); color: var(--text-main);">Creator</h3>
+            <span style="font-size: 0.75rem; color: #2ec4b6; font-weight: 600; display: flex; align-items: center; gap: 4px;">
+              <i class="fa-solid fa-circle" style="font-size: 0.45rem;"></i> Active Now
+            </span>
+          </div>
+        </div>
+        <button id="closeChatModal" class="clay-btn-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="chat-messages-container" id="chatMessagesList" style="height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 10px 5px; border-radius: 16px; box-shadow: var(--clay-shadow-inset); background: rgba(0,0,0,0.01);">
+        <!-- Messages dynamically loaded -->
+      </div>
+      <form id="chatSendForm" class="comment-input-row" style="margin-top: 15px; margin-bottom: 0;">
+        <input type="text" id="chatMessageInput" placeholder="Send a message..." required autocomplete="off" style="padding: 12px 16px; border-radius: 14px; background: var(--card-bg); border: none; box-shadow: var(--clay-shadow-inset); flex: 1;">
+        <button type="submit" class="clay-btn clay-btn-primary" style="padding: 12px 18px; border-radius: 14px;"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
